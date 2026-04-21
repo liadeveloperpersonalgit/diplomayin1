@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spot Pharmacy | Խելացի Դեղատուն</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script> 
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div id="categorySidebar" class="category-sidebar shadow-lg">
+        <div class="p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                <h4 id="sidebar-title-text">Կատեգորիաներ</h4> 
+                <span class="close-sidebar" onclick="toggleSidebar()">&times;</span>
+            </div>
+            <div id="sidebar-list"></div>
+        </div>
+    </div>
+
+<nav class="navbar navbar-expand-lg navbar-white bg-white sticky-top shadow-sm py-3">
+    <div class="container gap-3">
+        <a class="navbar-brand fw-bold fs-3 text-success" href="index.html">
+            Spot<span class="text-dark">Pharmacy</span>
+        </a>
+        
+        <button class="btn btn-success rounded-pill px-4 text-nowrap fw-bold" onclick="toggleSidebar()">
+            <i class="bi bi-list me-2"></i> 
+            <span id="text-categories">Բոլոր կատեգորիաները</span>
+        </button>
+
+        <div class="flex-grow-1 position-relative" style="max-width: 600px;"> 
+            <div class="input-group shadow-sm rounded-pill overflow-hidden border">
+                <input type="text" class="form-control border-0 px-4" id="search-input" placeholder="Որոնում..." style="height: 45px; outline: none; box-shadow: none;">
+                <button class="btn btn-success px-4" onclick="searchToCompare()">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+            <div id="searchResultsDropdown" class="position-absolute w-100 mt-2 shadow-lg bg-white rounded-3" style="display: none; z-index: 1000; max-height: 400px; overflow-y: auto; border: 1px solid #eee;"></div>
+        </div>
+
+        <div class="d-flex align-items-center gap-4">
+            <div class="text-center" style="cursor:pointer" onclick="window.location.href='compare.html'">
+                <i class="bi bi-arrow-left-right fs-4 text-success fw-bold"></i>
+               <div class="small d-none d-md-block text-dark fw-bold" id="text-compare">Համեմատել</div>
+            </div>
+            
+            <div id="cart-icon-container" class="text-center position-relative" style="cursor:pointer" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
+                <i class="bi bi-cart3 fs-4 text-dark fw-bold"></i>
+                <span class="badge bg-success position-absolute top-0 start-100 translate-middle rounded-circle fw-bold" id="cart-count">0</span>
+                <div class="small d-none d-md-block text-dark fw-bold" id="text-cart">Զամբյուղ</div>
+            </div>
+
+                <div class="text-center" style="cursor:pointer" onclick="openLogin()">
+    <i class="bi bi-person fs-4 text-dark fw-bold"></i>
+    <div class="small d-none d-md-block text-dark fw-bold" id="text-profile" data-i18n="text_profile">Մուտք</div>
+</div>
+
+        <div class="dropdown">
+        <button class="btn btn-light border rounded-pill dropdown-toggle p-1 px-2 shadow-sm" type="button" data-bs-toggle="dropdown">
+            <img id="current-flag" src="https://flagcdn.com/w40/am.png" width="22">
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+            <li>
+                <a class="dropdown-item d-flex align-items-center" href="#" id="lang-am" onclick="changeLanguage('am')">
+                    <img src="https://flagcdn.com/w40/am.png" width="20" class="me-2"> Հայերեն
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item d-flex align-items-center" href="#" id="lang-en" onclick="changeLanguage('en')">
+                    <img src="https://flagcdn.com/w40/gb.png" width="20" class="me-2"> English
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item d-flex align-items-center" href="#" id="lang-ru" onclick="changeLanguage('ru')">
+                    <img src="https://flagcdn.com/w40/ru.png" width="20" class="me-2"> Русский
+                </a>
+            </li>
+        </ul>
+    </div>
+            </div>
+        </div>
+
+</nav>
+
+    <div id="top-banner-area">
+        <div class="container mt-4">
+            <div class="slider-wrapper shadow-lg rounded-5 overflow-hidden position-relative">
+                <div class="custom-slider" id="mainSlider">
+                    <div class="my-slide active bg-image-slide" style="background-image: url('images/QR.jpg');">
+                        <div class="slide-overlay d-flex align-items-center">
+                            <div class="container px-5 text-white">
+                                <span class="badge bg-white text-primary mb-3 px-3 py-2 rounded-pill fw-bold">📱 QR ՊԱՏՎԵՐ</span>
+                                <h1 id="banner-1-title" class="display-3 fw-bold text-shadow">Պատվիրիր տնից, <br>ստացիր QR-ով</h1>
+                                <button id="banner-1-btn" class="btn btn-primary btn-lg rounded-pill px-5 mt-4 fw-bold py-3 shadow">ԻՄԱՆԱԼ ԱՎԵԼԻՆ</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="my-slide bg-image-slide" style="background-image: url('images/vitamin-c.jpg');">
+                        <div class="slide-overlay d-flex align-items-center">
+                            <div class="container px-5 text-white">
+                                <span class="badge mb-3 px-3 py-2 rounded-pill shadow-sm" style="background-color: #ff9800 !important;">🔥 ԹԵԺ ԱՌԱՋԱՐԿ</span>
+                                <h1 id="banner-2-title" class="display-3 fw-bold text-shadow">Վիտամին C <br><span class="text-warning">-40% Զեղչ</span></h1>
+                                <button id="banner-2-btn" class="btn btn-success btn-lg rounded-pill px-5 mt-4 fw-bold py-3 shadow">ԳՆԵԼ ՀԻՄԱ</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="my-slide bg-image-slide" style="background-image: url('images/omega.png');"></div>
+                    <div class="my-slide bg-image-slide" style="background-image: url('images/la-roche-posay.png');"></div>
+                </div>
+
+                <button class="slider-arrow prev" onclick="changeSlide(-1)"><i class="bi bi-chevron-left"></i></button>
+                <button class="slider-arrow next" onclick="changeSlide(1)"><i class="bi bi-chevron-right"></i></button>
+
+                <div class="slider-dots">
+                    <span class="dot active" onclick="jumpToSlide(0)"></span>
+                    <span class="dot" onclick="jumpToSlide(1)"></span>
+                    <span class="dot" onclick="jumpToSlide(2)"></span>
+                    <span class="dot" onclick="jumpToSlide(3)"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+   <div class="container mt-5 mb-5">
+        <div id="home-view">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold section-header-line" id="home-cosmetics-title">Կոսմետիկա</h3>
+                    <button class="btn btn-link text-success fw-bold text-decoration-none view-all-btn" onclick="viewAllCategory('Cosmetics')">
+                        Տեսնել բոլորը <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="row g-3 mb-5" id="cosmetics-preview-grid"></div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold section-header-line" id="home-mother-title">Մայր և երեխա</h3>
+                    <button class="btn btn-link text-success fw-bold text-decoration-none view-all-btn" onclick="viewAllCategory('Mother and Child')">
+                        Տեսնել բոլորը <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="row g-3" id="mother-preview-grid"></div>
+            </div>
+        </div> 
+
+        <div id="category-view" class="container mt-5" style="display: none;">
+    <div class="row">
+        <div class="col-12 d-flex align-items-center mb-4">
+            <button class="btn btn-outline-secondary rounded-pill px-4 me-3" onclick="showHome()" id="text-back">
+                <i class="bi bi-arrow-left"></i> Հետ
+            </button>
+            <h2 id="category-title" class="section-header-line mb-0 fw-bold"></h2>
+        </div>
+    </div>
+
+    <div id="category-products-grid" class="row g-3">
+        </div>
+</div>
+        <div id="product-details-view" class="container mt-5" style="display: none;">
+    <button class="btn btn-outline-secondary mb-4 rounded-pill" onclick="closeProductView()">
+        <i class="bi bi-arrow-left"></i> <span data-i18n="back_btn">Հետ</span>
+    </button>
+    <div class="row bg-white p-4 shadow-sm rounded">
+        <div class="col-md-6 text-center">
+            <img id="detail-img" src="" class="img-fluid rounded" style="max-height: 400px; object-fit: contain;">
+        </div>
+        <div class="col-md-6 d-flex flex-column justify-content-center">
+            <h2 id="detail-name" class="fw-bold mb-3"></h2>
+            <div id="detail-price" class="text-success fs-2 fw-bold mb-4"></div>
+            
+            <div class="d-grid gap-2 d-md-block">
+                <button id="detail-add-cart" class="btn btn-success btn-lg px-5 me-md-2 mb-2 mb-md-0 rounded-pill" data-i18n="add_to_cart">
+                    Ավելացնել զամբյուղ
+                </button>
+                <button class="btn btn-outline-dark btn-lg px-5 rounded-pill" data-i18n="buy_now" onclick="buyNow()">
+    Գնել հիմա
+</button>
+            </div>
+            <hr class="my-4">
+            <p class="text-muted" data-i18n="delivery_info">Արագ առաքում և երաշխավորված որակ:</p>
+        </div>
+    </div>
+</div>
+   </div>
+    <footer>
+    <div class="newsletter-section text-white py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <h2 class="fw-bold" id="footer-subscribe-title">Բաժանորդագրվեք մեր նորություններին</h2>
+                    <p class="m-0 opacity-75" id="footer-subscribe-desc">Բաժանորդագրվեք և առաջինը տեղեկացեք մեր նոր ծառայությունների և հատուկ առաջարկների մասին:</p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="input-group newsletter-input">
+                        <input type="email" class="form-control border-0" id="footer-email-input" placeholder="Էլ. հասցե">
+                        <button class="btn btn-light text-success px-4" type="button">
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="d-flex gap-3 mt-4 justify-content-lg-start align-items-center">
+                        <span class="me-2" id="text-follow-us">Հետևեք մեզ՝</span>
+                        <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-telegram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-info py-5 bg-white border-top">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <h5 class="fw-bold mb-4 border-bottom pb-2" id="footer-col1-title">Օգնություն</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="#" id="link-how-to-buy">Ինչպես գնել օնլայն</a></li>
+                        <li><a href="#" id="link-faq">Հաճախ տրվող հարցեր</a></li>
+                        <li><a href="#" id="link-pharmacies">Դեղատներ</a></li>
+                        <li><a href="#" id="link-payment">Վճարման եղանակ</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5 class="fw-bold mb-4 border-bottom pb-2" id="footer-col2-title">Ծառայություններ</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="#" id="link-offer">Հանրային առաջարկ</a></li>
+                        <li><a href="#" id="link-privacy">Գաղտնիության քաղաքականություն</a></li>
+                        <li><a href="#" id="link-wholesale">Մեծածախ առաջարկներ</a></li>
+                        <li><a href="#" id="link-blog">Բլոգ</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5 class="fw-bold mb-4 border-bottom pb-2" id="footer-col3-title">Ընկերության մասին</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="#" id="link-about">Մեր մասին</a></li>
+                        <li><a href="#" id="link-jobs">Աշխատանք</a></li>
+                        <li><a href="#" id="link-license">Լիցենզիա</a></li>
+                        <li><a href="#" id="link-contact">Հետադարձ կապ</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5 class="fw-bold mb-4 border-bottom pb-2" id="footer-col4-title">Կոնտակտներ</h5>
+                    <div class="small text-muted mb-3">
+                        <p class="mb-2"><i class="bi bi-telephone-fill me-2"></i> +374 10 000 000</p>
+                        <p class="mb-2"><i class="bi bi-envelope-fill me-2"></i> info@spotpharmacy.am</p>
+                        <p class="mb-2"><i class="bi bi-geo-alt-fill me-2"></i> <span id="text-address">ք. Երևան, Ամիրյան 4/6</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+<div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title" id="cart-title-text">Իմ զամբյուղը</h5>
+    <div class="d-flex align-items-center gap-3">
+        <span class="text-danger d-flex align-items-center gap-1" id="text-clearCart" onclick="clearCart()" style="cursor: pointer; font-size: 0.9rem;" onclick="clearCart()">
+            <i class="bi bi-trash3"></i> Մաքրել
+        </span>
+        <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas"></button>
+    </div>
+</div>
+     <div class="offcanvas-body" id="cart-items-container">
+        </div>
+    <div class="offcanvas-footer p-3 border-top">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fs-6 fw-normal text-dark" id="text-total">Ընդամենը՝</span>
+        <span class="fs-5 fw-bold text-dark" id="cart-total-price">0 ֏</span>
+    </div>
+    <!-- Ավելացված է onclick="checkout()" -->
+    <button class="btn btn-success w-100" id="text-checkout" onclick="checkout()">
+        ՁԵՎԱԿԵՐՊԵԼ ՊԱՏՎԵՐԸ
+    </button>
+</div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+    <div id="cartToast" class="toast align-items-center text-white bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-check-circle me-2"></i>
+               <span id="toast-message">Ապրանքը հաջողությամբ ավելացվեց զամբյուղ:</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+<div id="loginModal" class="login-modal">
+    <div class="login-overlay" onclick="closeLogin()"></div>
+    <div class="login-card glass-effect">
+        <button class="close-btn" onclick="closeLogin()">&times;</button>
+        
+        <div class="d-flex justify-content-center mb-4 border-bottom">
+            <button class="auth-tab active" id="tabLogin" onclick="showAuth('login')" data-i18n="login_title">Մուտք</button>
+            <button class="auth-tab" id="tabRegister" onclick="showAuth('register')" data-i18n="register_link">Գրանցվել</button>
+        </div>
+
+        <div id="loginForm">
+            <div class="mb-3">
+                <label class="form-label small fw-bold" data-i18n="p_email">Էլ. հասցե</label>
+                <input type="email" id="loginEmail" class="form-control glass-input" placeholder="example@mail.com">
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold" data-i18n="p_pass">Գաղտնաբառ</label>
+                <input type="password" id="loginPass" class="form-control glass-input" placeholder="********">
+            </div>
+            <button class="btn btn-success w-100 py-2 fw-bold" onclick="handleLogin()" data-i18n="login_btn">ՄՈՒՏՔ</button>
+        </div>
+
+        <div id="registerForm" style="display: none;">
+    <div class="mb-3">
+        <label class="form-label small fw-bold" data-i18n="p_name">Անուն Ազգանուն</label>
+        <input type="text" id="regName" class="form-control glass-input" placeholder="Անուն Ազգանուն">
+    </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold" data-i18n="p_email">Էլ. հասցե</label>
+                <input type="email" id="regEmail" class="form-control glass-input" placeholder="example@mail.com">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold" data-i18n="p_pass">Գաղտնաբառ</label>
+                <input type="password" id="regPass" class="form-control glass-input" placeholder="********">
+            </div>
+           <button class="btn btn-primary w-100 py-2 fw-bold" onclick="handleRegister()" data-i18n="register_btn">ԳՐԱՆՑՎԵԼ</button>
+</div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="json.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

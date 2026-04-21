@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotPharmacy - Համեմատում</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        :root {
+            --medical-green: #198754;
+            --soft-bg: #f8f9fa;
+        }
+        body { background-color: var(--soft-bg); font-family: 'Segoe UI', sans-serif; }
+        
+        /* Sidebar Styling */
+        #categorySidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background: white;
+            z-index: 2050;
+            transition: 0.3s ease;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        #categorySidebar.active { left: 0; }
+        
+        #sidebarOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 2049;
+        }
+        #sidebarOverlay.active { display: block; }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .sidebar-header h5 { color: var(--medical-green); font-weight: 700; margin: 0; }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #444;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .category-item:hover { background-color: var(--soft-bg); color: var(--medical-green); }
+        .category-item i { font-size: 0.8rem; color: #ccc; }
+
+        /* UI Elements */
+        #map-container, .search-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 500px;
+        }
+        #map-container { height: calc(100vh - 150px); }
+        .nav-icon-custom { transition: transform 0.2s ease; cursor: pointer; }
+        .nav-icon-custom:hover { transform: translateY(-2px); opacity: 0.8; }
+        /* Նավբարի սրբապատկերների դասավորությունը */
+.nav-icon-custom i {
+    display: block;
+    margin-bottom: -2px;
+}
+#map {
+    height: 500px !important;
+    width: 100%;
+    display: block; /* Համոզվելու համար, որ այն տեսանելի է */
+}
+/* Sidebar-ի վերնագիրը և X կոճակը */
+.sidebar-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sidebar-header h5 {
+    font-size: 1.5rem; /* Ավելի մեծ, ինչպես index-ում */
+    font-weight: 700;
+    color: #198754;
+}
+
+/* Կատեգորիայի տողերը */
+.category-item {
+    padding: 15px 25px;
+    font-size: 1.05rem;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.category-item i {
+    color: #bbb;
+    font-size: 0.9rem;
+}
+#product-details-view {
+    background: #fff;
+    min-height: 100vh;
+    padding-bottom: 50px;
+}
+/* Ընտրված դեղատան ոճը */
+.pharmacy-item.selected {
+    background-color: #d1e7dd !important; /* Բաց կանաչ ֆոն */
+    border: 2px solid #198754 !important; /* Մուգ կանաչ եզրագիծ */
+    transform: scale(1.02);
+    transition: all 0.2s ease;
+}
+
+/* Զամբյուղի կոճակը, երբ դեռ հասցե չի ընտրվել */
+.btn-add-to-cart.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+/* Ընտրված դեղատան կանաչ ֆոնը */
+.pharmacy-item.selected {
+    background-color: #d1e7dd !important;
+    border: 2px solid #198754 !important;
+    transform: translateY(-2px);
+    transition: all 0.2s ease;
+}
+.pharmacy-item {
+    cursor: pointer;
+    transition: all 0.2s;
+}
+/* Հասցեի կոճակը ընտրելու ժամանակ */
+.address-item.selected-address {
+        background-color: #d1e7dd !important; /* Կանաչ ֆոն */
+        border-left: 5px solid #198754 !important; /* Մուգ կանաչ գիծ ձախից */
+        color: #0f5132 !important; /* Մուգ կանաչ տեքստ */
+        font-weight: bold;
+    }
+    
+    .address-item {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    /* Login Modal Styling */
+.login-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none; /* Սկզբից թաքնված է */
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+}
+
+.login-overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(5px);
+}
+
+.login-card {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 40px;
+    border-radius: 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    transform: translateY(20px);
+    transition: 0.3s ease;
+}
+
+.glass-input {
+    background: rgba(255, 255, 255, 0.5) !important;
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #888;
+    cursor: pointer;
+}
+
+.login-modal.active {
+    display: flex;
+}
+.auth-tab {
+    background: none;
+    border: none;
+    padding: 10px 20px;
+    font-weight: bold;
+    color: #888;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.auth-tab.active {
+    color: #198754; /* Success color */
+    border-bottom: 3px solid #198754;
+}
+    </style>
+</head>
+<body>
+
+<div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div id="categorySidebar" class="category-sidebar shadow-lg">
+        <div class="p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                <h4 id="sidebar-title-text">Կատեգորիաներ</h4> 
+                <span class="close-sidebar" onclick="toggleSidebar()">&times;</span>
+            </div>
+            <div id="sidebar-list"></div>
+        </div>
+    </div>
+
+<nav class="navbar navbar-expand-lg navbar-white bg-white sticky-top shadow-sm py-3">
+    <div class="container gap-3">
+        <a class="navbar-brand fw-bold fs-3 text-success" href="index.html">
+            Spot<span class="text-dark">Pharmacy</span>
+        </a>
+        
+        <button class="btn btn-success rounded-pill px-4 text-nowrap fw-bold" onclick="toggleSidebar()">
+            <i class="bi bi-list me-2"></i> 
+            <span id="text-categories">Բոլոր կատեգորիաները</span>
+        </button>
+
+        <div class="flex-grow-1 position-relative" style="max-width: 600px;"> 
+     <div class="input-group shadow-sm rounded-pill overflow-hidden border">
+                <input type="text" class="form-control border-0 px-4" id="search-input" placeholder="Որոնում..." style="height: 45px; outline: none; box-shadow: none;">
+                <button class="btn btn-success px-4" onclick="searchToCompare()">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+            <div id="searchResultsDropdown" class="position-absolute w-100 mt-2 shadow-lg bg-white rounded-3" style="display: none; z-index: 1000; max-height: 400px; overflow-y: auto; border: 1px solid #eee;"></div>
+        </div>
+
+        <div class="d-flex align-items-center gap-4">
+            <div class="text-center" style="cursor:pointer" onclick="window.location.href='compare.html'">
+                <i class="bi bi-arrow-left-right fs-4 text-success fw-bold"></i>
+               <div class="small d-none d-md-block text-dark fw-bold" id="text-compare">Համեմատել</div>
+            </div>
+            
+            <div id="cart-icon-container" class="text-center position-relative" style="cursor:pointer" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
+                <i class="bi bi-cart3 fs-4 text-dark fw-bold"></i>
+                <span class="badge bg-success position-absolute top-0 start-100 translate-middle rounded-circle fw-bold" id="cart-count">0</span>
+                <div class="small d-none d-md-block text-dark fw-bold" id="text-cart">Զամբյուղ</div>
+            </div>
+
+                <div class="text-center" style="cursor:pointer" onclick="openLogin()">
+    <i class="bi bi-person fs-4 text-dark fw-bold"></i>
+    <div class="small d-none d-md-block text-dark fw-bold" id="text-profile" data-i18n="text_profile">Մուտք</div>
+</div>
+
+           <div class="dropdown">
+    <button class="btn btn-light border rounded-pill dropdown-toggle p-1 px-2 shadow-sm" type="button" data-bs-toggle="dropdown">
+        <img id="current-flag" src="https://flagcdn.com/w40/am.png" width="22">
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+        <li>
+            <a class="dropdown-item d-flex align-items-center" href="#" onclick="changeLanguage('am')">
+                <img src="https://flagcdn.com/w40/am.png" width="20" class="me-2"> Հայերեն
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item d-flex align-items-center" href="#" onclick="changeLanguage('en')">
+                <img src="https://flagcdn.com/w40/gb.png" width="20" class="me-2"> English
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item d-flex align-items-center" href="#" onclick="changeLanguage('ru')">
+                <img src="https://flagcdn.com/w40/ru.png" width="20" class="me-2"> Русский
+            </a>
+        </li>
+    </ul>
+</div>
+        </div>
+    </div>
+
+</nav>
+
+<div class="container-fluid py-4">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="search-section shadow-sm d-flex flex-column">
+                <h4 class="mb-4 text-success fw-bold">
+                    <i class="bi bi-search-heart"></i> Գտնել լավագույն գինը
+                </h4>
+                <div class="input-group input-group-lg mb-4">
+                    <input type="text" id="compare" oninput="searchMedicine()" class="form-control border-success rounded-start-pill" placeholder="Դեղի անունը...">
+                    <button class="btn btn-success rounded-end-pill px-4"><i class="bi bi-sliders"></i></button>
+                </div>
+                <div id="results-list" class="flex-grow-1 d-flex align-items-center justify-content-center text-center text-muted">
+                    <div>
+                        <i class="bi bi-capsule fs-1 mb-3"></i>
+                        <p id="text-enterDrugName">Մուտքագրեք դեղի անունը համեմատելու համար</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+    <div id="map-section" class="bg-white shadow-sm rounded p-4 h-100 border">
+    <div class="map-header text-center mb-3">
+        <i class="bi bi-geo-alt-fill text-danger fs-1 mb-2"></i>
+        <h3 id="text-pharmacyMap" class="fw-bold text-dark">Դեղատների քարտեզ</h3>
+        <p id="text-selectPharmacy" class="text-muted">Ընտրեք դեղատունը՝ տեղադիրքը տեսնելու համար</p>
+    </div>
+
+    <div id="map" class="w-100 rounded-4 shadow-sm" style="height: 500px; min-height: 500px; background: #f8f9fa;">
+        <div class="d-flex align-items-center justify-content-center h-100">
+            <p class="text-muted italic">Քարտեզը բեռնվում է...</p>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title" id="cart-title-text">Իմ զամբյուղը</h5>
+    <div class="d-flex align-items-center gap-3">
+        <span class="text-danger d-flex align-items-center gap-1" id="text-clearCart" style="cursor: pointer; font-size: 0.9rem;" onclick="clearCart()">
+            <i class="bi bi-trash3"></i> Մաքրել
+        </span>
+        <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas"></button>
+    </div>
+</div>
+     <div class="offcanvas-body" id="cart-items-container">
+        </div>
+    <div class="offcanvas-footer p-3 border-top">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fs-6 fw-normal text-dark" id="text-total">Ընդամենը՝</span>
+        <span class="fs-5 fw-bold text-dark" id="cart-total-price">0 ֏</span>
+    </div>
+    <!-- Ավելացված է onclick="checkout()" -->
+    <button class="btn btn-success w-100" id="text-checkout" onclick="checkout()">
+        ՁԵՎԱԿԵՐՊԵԼ ՊԱՏՎԵՐԸ
+    </button>
+</div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 3000;">
+    <div id="cartToast" class="toast align-items-center text-white bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-check-circle me-2"></i>
+                <span id="toast-message"></span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+    <div id="cartToast" class="toast align-items-center text-white bg-success border-0" role="alert">
+        <div class="d-flex">
+           <div class="toast-body">
+    <i class="bi bi-check-circle me-2"></i>
+    <span id="toast-product-name" class="fw-bold"></span> 
+    <span id="toast-message"></span>
+</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+<div id="loginModal" class="login-modal">
+    <div class="login-overlay" onclick="closeLogin()"></div>
+    <div class="login-card glass-effect">
+        <button class="close-btn" onclick="closeLogin()">&times;</button>
+        
+        <div class="d-flex justify-content-center mb-4 border-bottom">
+            <button class="auth-tab active" id="tabLogin" onclick="showAuth('login')" data-i18n="login_title">Մուտք</button>
+            <button class="auth-tab" id="tabRegister" onclick="showAuth('register')" data-i18n="register_link">Գրանցվել</button>
+        </div>
+
+        <div id="loginForm">
+            <div class="mb-3">
+                <label class="form-label small fw-bold" data-i18n="p_email">Էլ. հասցե</label>
+                <input type="email" id="loginEmail" class="form-control glass-input" placeholder="example@mail.com">
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold" data-i18n="p_pass">Գաղտնաբառ</label>
+                <input type="password" id="loginPass" class="form-control glass-input" placeholder="********">
+            </div>
+            <button class="btn btn-success w-100 py-2 fw-bold" onclick="handleLogin()" data-i18n="login_btn">ՄՈՒՏՔ</button>
+        </div>
+
+       <div id="registerForm" style="display: none;">
+   <div class="mb-3">
+    <label class="form-label small fw-bold" data-i18n="p_name">Անուն Ազգանուն</label>
+    
+    <input type="text" id="regName" class="form-control glass-input" 
+           data-i18n="p_name_placeholder" placeholder="Անուն Ազգանուն">
+</div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold" data-i18n="p_email">Էլ. հասցե</label>
+                <input type="email" id="regEmail" class="form-control glass-input" placeholder="example@mail.com">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold" data-i18n="p_pass">Գաղտնաբառ</label>
+                <input type="password" id="regPass" class="form-control glass-input" placeholder="********">
+            </div>
+           <button class="btn btn-primary w-100 py-2 fw-bold" onclick="handleRegister()" data-i18n="register_btn">ԳՐԱՆՑՎԵԼ</button>
+</div>
+    </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="json.js"></script>
+
+<script src="script.js"></script>
+<script>
+    window.onload = function() {
+    if (typeof initMap === "function") initMap();
+
+    const savedQuery = localStorage.getItem('lastSearchQuery');
+    const selectedId = localStorage.getItem('selectedProductId');
+    const searchInput = document.getElementById('compare');
+    
+    if (searchInput && savedQuery) {
+        searchInput.value = savedQuery;
+        
+        // Եթե կա ընտրված ID, ուրեմն պետք է ավտոմատ որոնել, որպեսզի քարտը հայտնվի
+        searchMedicine(); 
+
+        if (selectedId) {
+            setTimeout(() => {
+                const targetCard = document.getElementById(`product-${selectedId}`);
+                if (targetCard) {
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    targetCard.style.boxShadow = "0 0 25px rgba(25, 135, 84, 0.8)";
+                    targetCard.style.border = "2px solid #198754";
+                }
+                localStorage.removeItem('selectedProductId');
+            }, 800);
+        }
+    }
+};
+</script>
+
+
+</body>
+</html>
